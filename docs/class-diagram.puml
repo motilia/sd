@@ -1,0 +1,86 @@
+@startuml
+title Diagrame clase principale SPLSD-41
+
+package "group-web-service" {
+    class GroupController {
+        +sendMessage(parameters): String
+        +buildIndexPage(): HTML
+    }
+    interface GroupMessageService {
+        +sendGroupMessage(request)
+    }
+    class DefaultGroupMessageService {
+        -messagePublisher: MessagePublisher
+        +sendGroupMessage(request)
+    }
+}
+
+package "shared" {
+    class GroupMessageRequest {
+        +recipientIds: List<Int>
+        +content: String
+    }
+    class Student {
+        +id: Int
+        +name: String
+        +username: String
+    }
+    interface StudentService {
+        +getAllStudents(): List<Student>
+        +getStudentById(id): Student?
+    }
+    class InMemoryStudentRepository {
+        +getAllStudents()
+        +getStudentById(id)
+    }
+    interface MessagePublisher {
+        +connect()
+        +publish(message)
+        +disconnect()
+    }
+    interface MessageListener {
+        +startListening(onMessage)
+        +stopListening()
+    }
+    interface MulticastProcessor {
+        +processGroupRequest(request)
+    }
+    class DefaultMulticastProcessor {
+        -messagePublisher: MessagePublisher
+        +processGroupRequest(request)
+    }
+    class ChatMessage {
+        +recipientId: Int
+        +content: String
+        +sender: String
+    }
+}
+
+package "multicast-processor" {
+    class MulticastMessageListener {
+        -messageConnection: TcpMessageConnection
+        -multicastProcessor: MulticastProcessor
+        +start()
+    }
+}
+
+package "chat-service" {
+    class ChatMessageHandler {
+        +handle(message)
+    }
+    class MessageListener <<interface>> as ChatListener
+}
+
+GroupController --> StudentService
+GroupController --> GroupMessageService
+DefaultGroupMessageService ..|> GroupMessageService
+DefaultGroupMessageService --> MessagePublisher
+InMemoryStudentRepository ..|> StudentService
+DefaultMulticastProcessor ..|> MulticastProcessor
+DefaultMulticastProcessor --> MessagePublisher
+MulticastMessageListener --> MulticastProcessor
+MulticastMessageListener --> MessageListener
+ChatMessageHandler --> ChatMessage
+GroupController --> GroupMessageRequest
+
+@enduml

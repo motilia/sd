@@ -1,0 +1,89 @@
+version: "3.8"
+
+services:
+  message-manager:
+    build: ./message-manager
+    ports:
+      - "1500:1500"
+    networks:
+      - sd-network
+
+  teacher-service:
+    build: ./teacher-service
+    depends_on:
+      - message-manager
+    environment:
+      MESSAGE_MANAGER_HOST: message-manager
+    ports:
+      - "1600:1600"
+    networks:
+      - sd-network
+
+  multicast-processor:
+    build: ./multicast-processor
+    depends_on:
+      - message-manager
+    environment:
+      MESSAGE_MANAGER_HOST: message-manager
+    networks:
+      - sd-network
+
+  group-web-service:
+    build: ./group-web-service
+    depends_on:
+      - message-manager
+    environment:
+      MESSAGE_MANAGER_HOST: message-manager
+      GROUP_WEB_PORT: 9080
+    ports:
+      - "9080:9080"
+    networks:
+      - sd-network
+
+  chat-service-ana:
+    build: ./chat-service
+    depends_on:
+      - message-manager
+    environment:
+      MESSAGE_MANAGER_HOST: message-manager
+      STUDENT_ID: 1
+      STUDENT_NAME: Ana Popescu
+    networks:
+      - sd-network
+
+  chat-service-mihai:
+    build: ./chat-service
+    depends_on:
+      - message-manager
+    environment:
+      MESSAGE_MANAGER_HOST: message-manager
+      STUDENT_ID: 2
+      STUDENT_NAME: Mihai Ionescu
+    networks:
+      - sd-network
+
+  chat-service-maria:
+    build: ./chat-service
+    depends_on:
+      - message-manager
+    environment:
+      MESSAGE_MANAGER_HOST: message-manager
+      STUDENT_ID: 3
+      STUDENT_NAME: Maria Georgescu
+    networks:
+      - sd-network
+
+  chat-service-andrei:
+    build: ./chat-service
+    depends_on:
+      - message-manager
+    environment:
+      MESSAGE_MANAGER_HOST: message-manager
+      STUDENT_ID: 4
+      STUDENT_NAME: Andrei Stan
+    networks:
+      - sd-network
+
+networks:
+  sd-network:
+    driver: bridge

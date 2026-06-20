@@ -1,0 +1,24 @@
+@startuml
+title Flux multicast SPLSD-41
+
+actor User as user
+participant "GroupWebService" as gws
+participant "MessageBroker\n(MessageManager)" as broker
+participant "MulticastProcessor" as mp
+participant "ChatService" as chat
+participant "StudentReceiver" as student
+
+user -> gws: Selecteaza 3 studenti + mesaj
+gws -> gws: GroupController creeaza GroupMessageRequest
+gws -> broker: GroupMessageRequested\n(group_request id1,id2,id3 mesaj)
+broker -> mp: forward GroupMessageRequested
+mp -> mp: MulticastProcessor.processGroupRequest()
+mp -> broker: MulticastMessageCreated\n(multicast_created)
+loop pentru fiecare destinatar
+    mp -> broker: chat_message studentId mesaj
+    broker -> chat: route catre studentId
+    chat -> student: StudentMessageDelivered\n(afisare in consola)
+end
+user <-- gws: Confirmare trimitere
+
+@enduml
